@@ -1,0 +1,111 @@
+input:
+  source_dir: tests/fixtures/docs
+  glob_patterns:
+    - "**/*.md"
+    - "**/*.txt"
+    - "**/*.pdf"
+  encoding: "utf-8"
+
+docling:
+  enable_ocr: false
+  prefer_structure: true
+
+chunking:
+  tokenizer: "cl100k_base"
+  max_tokens_per_chunk: 400
+  min_tokens_per_chunk: 40
+  overlap_tokens: 0
+  tiny_fragment_tokens: 35
+  prose_overlap_tokens: 20
+  prose_target_min_tokens: 120
+  prose_target_max_tokens: 220
+  table_max_tokens: 450
+  caption_max_tokens: 140
+  reference_max_tokens: 160
+  code_max_tokens: 260
+  heading_max_tokens: 80
+  exclude_references_from_profile: true
+  include_appendix_in_profile: false
+  profile_chunk_types:
+    - "body_paragraph"
+    - "tables"
+    - "figures_captions"
+    - "code_pseudocode"
+    #- "heading"
+  profile_sections: []
+    #- "abstract"
+    #- "intro"
+    #- "introduction"
+    #- "method"
+    #- "methods"
+    #- "experiment"
+    #- "experiments"
+    #- "results"
+    #- "conclusion"
+    
+
+embedding:
+  model_name: "BAAI/bge-large-en-v1.5"
+  batch_size: 16
+  cache_path: ".cache/embeddings.sqlite"
+
+bertopic:
+  min_topic_size: 5
+  nr_topics: "auto"
+  umap:
+    n_neighbors: 15
+    n_components: 10
+    min_dist: 0.0
+    metric: "cosine"
+  hdbscan:
+    min_cluster_size: 5
+    metric: "euclidean"
+    cluster_selection_method: "eom"
+
+summarization:
+  keyword_top_k: 8
+
+cluster_keywords:
+  enabled: true
+  output:
+    top_keyphrases: 8
+    top_keywords: 8
+    top_entities: 5
+
+output:
+  dir: "out"
+  runs_dir: "out/runs"
+  mode: "per_paper"
+  skip_existing: false
+  corpus:
+    enabled: false
+    slug: ""
+    label: ""
+  latest_pointer_file: "out/latest_run.json"
+  chunks_file: "chunks.jsonl"
+  leaf_nodes_file: "leaf_nodes.json"
+  tree_profile_file: "tree_profile.json"
+  build_report_file: "build_report.json"
+  cluster_points_file: "cluster_points.json"
+  vector_clusters_file: "vector_clusters.json"
+  cluster_keywords_file: "cluster_keywords.json"
+
+runtime:
+  random_seed: 42
+  log_level: "INFO"
+
+benchmark:
+  routing:
+    # Supported ablation modes:
+    # legacy, medoid_only, centroid_only, prototype_only,
+    # prototype_chunks,
+    # medoid_plus_prototype, prototype_plus_keywords,
+    # medoid_plus_prototype_plus_keywords
+    # Additional routing strategy experiment:
+    # parent_only_descendants
+    mode: "prototype_plus_keywords"
+    # alpha = medoid, beta = prototype embedding, gamma = keyword score
+    alpha: 0.5
+    beta: 0.5
+    gamma: 0.2
+    keyword_match: "token_overlap"
